@@ -39,10 +39,11 @@ export interface SequenceRenderOptions {
   height: number;
   text: string;
   placement: "top" | "middle" | "bottom";
+  durationSeconds?: number | undefined;
   withAudio?: boolean;
-  soundtrackUrl?: string | null;
-  soundtrackVolume?: number;
-  signal?: AbortSignal;
+  soundtrackUrl?: string | null | undefined;
+  soundtrackVolume?: number | undefined;
+  signal?: AbortSignal | undefined;
   onProgress?: (percent: number) => void;
 }
 
@@ -50,7 +51,7 @@ export interface SequenceRenderResult {
   blob: Blob;
   extension: "mp4" | "webm";
   mimeType: string;
-  thumbnail?: Blob;
+  thumbnail?: Blob | undefined;
 }
 
 function pickSupportedMimeType(): string {
@@ -589,7 +590,7 @@ export async function renderSequence(
 
     let switchingSeg = false;
 
-    const renderLoop = () => {
+    function renderLoop(): void {
       if (stopped) return;
 
       if (!switchingSeg) {
