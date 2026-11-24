@@ -128,24 +128,31 @@ function drawOverlay(
   overlay: ReturnType<typeof layoutHookOverlay>,
   font: string,
 ) {
-  const radius = 12;
+  if (!overlay.lines.length) return;
   ctx.save();
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.roundRect(overlay.left, overlay.top, overlay.boxWidth, overlay.boxHeight, radius);
-  ctx.fill();
-
-  ctx.fillStyle = "#000000";
   ctx.font = font;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+  ctx.miterLimit = 2;
 
   const centerX = overlay.left + overlay.boxWidth / 2;
-  overlay.lines.forEach((line, idx) => {
-    const y =
-      overlay.top + overlay.padY + idx * overlay.lineHeight + overlay.lineHeight / 2;
-    ctx.fillText(line, centerX, y);
-  });
+  const ys = overlay.lines.map(
+    (_, idx) => overlay.top + overlay.padY + idx * overlay.lineHeight + overlay.lineHeight / 2,
+  );
+
+  ctx.lineWidth = Math.max(6, Math.round(overlay.fontSize * 0.16));
+  ctx.strokeStyle = "#000000";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
+  ctx.shadowBlur = Math.round(overlay.fontSize * 0.15);
+  ctx.shadowOffsetY = Math.round(overlay.fontSize * 0.05);
+  overlay.lines.forEach((line, idx) => ctx.strokeText(line, centerX, ys[idx]!));
+
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = "#ffffff";
+  overlay.lines.forEach((line, idx) => ctx.fillText(line, centerX, ys[idx]!));
   ctx.restore();
 }
 
