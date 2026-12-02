@@ -1,3 +1,4 @@
+- [ ] Add prompt-driven Smart Trim montage creation to Studio using timestamped video frames, editable AI-selected cuts, and the existing sequence renderer; keep hook creation and Telegram flows unchanged.
 - [ ] Fix the blank authenticated pages caused by a server-only import in the client bundle.
 - [ ] Make automatic audio selection USA-only and refresh trending charts automatically so the picker favors current sounds; leave hook creation untouched.
 - [ ] Telegram VA: create projects, receive project clips, and guide DNA/category/placement tagging.
