@@ -72,13 +72,14 @@ function parseCuts(text: string): SmartTrimCut[] {
   const cuts = rawCuts.map((raw, index): SmartTrimCut => {
     if (!raw || typeof raw !== "object") throw new Error(`Gemini returned an invalid moment (${index + 1}).`);
     const cut = raw as Record<string, unknown>;
-    const startSeconds = Number(cut.startSeconds);
-    const endSeconds = Number(cut.endSeconds);
-    const description = typeof cut.description === "string" ? cut.description.trim() : "Selected moment";
+    const startSeconds = Number(cut["startSeconds"]);
+    const endSeconds = Number(cut["endSeconds"]);
+    const description =
+      typeof cut["description"] === "string" ? cut["description"].trim() : "Selected moment";
     if (!Number.isFinite(startSeconds) || !Number.isFinite(endSeconds)) {
       throw new Error(`Gemini returned invalid timestamps for moment ${index + 1}.`);
     }
-    const confidence = Number(cut.confidence);
+    const confidence = Number(cut["confidence"]);
     return {
       startSeconds,
       endSeconds,
