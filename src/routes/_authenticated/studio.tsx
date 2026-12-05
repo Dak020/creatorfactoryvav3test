@@ -3,8 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CalendarClock, Download, Film, Loader2, Plus, Trophy, Upload, Wand2 } from "lucide-react";
+import { CalendarClock, Download, Film, Loader2, Plus, Sparkles, Trophy, Upload, Wand2 } from "lucide-react";
 import { ScheduleTikTokDialog } from "@/components/ScheduleTikTokDialog";
+import { SmartTrimDialog } from "@/components/SmartTrimDialog";
 import { AudioStrategySelector, type AudioSelection } from "@/components/AudioStrategySelector";
 import { resolveAudioForRender } from "@/lib/audio-url";
 import { prepareAudioForRenderFn } from "@/lib/audio.functions";
@@ -81,6 +82,7 @@ function StudioPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [uploading, setUploading] = useState(false);
+  const [smartTrimOpen, setSmartTrimOpen] = useState(false);
   const [assetId, setAssetId] = useState<string | null>(null);
   const [scheduleTarget, setScheduleTarget] = useState<{
     id: string;
@@ -623,14 +625,23 @@ function StudioPage() {
               One MP4 or MOV clip powers the whole batch.
             </p>
           </div>
-          <Button onClick={() => fileRef.current?.click()} disabled={uploading} variant="secondary">
-            {uploading ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Upload className="size-4" />
-            )}
-            Upload video
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setSmartTrimOpen(true)}
+              disabled={!assets?.length}
+            >
+              <Sparkles className="size-4" /> Smart Trim
+            </Button>
+            <Button onClick={() => fileRef.current?.click()} disabled={uploading} variant="secondary">
+              {uploading ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Upload className="size-4" />
+              )}
+              Upload video
+            </Button>
+          </div>
           <input
             ref={fileRef}
             type="file"
@@ -1033,6 +1044,18 @@ function StudioPage() {
         hookText={scheduleTarget?.hookText ?? null}
         open={Boolean(scheduleTarget)}
         onOpenChange={(o) => !o && setScheduleTarget(null)}
+      />
+      <SmartTrimDialog
+        open={smartTrimOpen}
+        onOpenChange={setSmartTrimOpen}
+        assets={(assets ?? []).map((a) => ({
+          id: a.id,
+          filename: a.filename,
+          storage_path: a.storage_path,
+          duration: a.duration,
+        }))}
+        userId={user?.id ?? null}
+        projectId={effectiveProjectId}
       />
     </div>
   );
